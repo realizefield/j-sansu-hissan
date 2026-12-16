@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ひっ算 かけ算の説明と練習（江原予備校）</title>
+<style>
+:root{--main:#1f6f5c;--soft:#e8f4f0;--red:#d33;--blue:#1d5fd1;--hl:#fff3b0;--ink:#222}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Hiragino Sans","Yu Gothic","Meiryo",sans-serif;color:var(--ink);background:#f6f8f7;line-height:1.8}
+header{background:var(--main);color:#fff;padding:18px 16px;text-align:center}
+header h1{margin:0;font-size:1.4rem}
+header p{margin:4px 0 0;font-size:.9rem;opacity:.9}
+main{max-width:860px;margin:0 auto;padding:16px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 16px}
+.tabs button{flex:1 1 150px;padding:10px 6px;border:2px solid var(--main);background:#fff;color:var(--main);border-radius:8px;font-size:.95rem;cursor:pointer;font-weight:bold}
+.tabs button.on{background:var(--main);color:#fff}
+.tabs .grp{flex-basis:100%;font-size:.85rem;color:#555;margin-top:4px}
+.card{background:#fff;border-radius:12px;padding:18px;box-shadow:0 1px 4px rgba(0,0,0,.1);margin-bottom:16px}
+.card h2{margin:0 0 8px;font-size:1.2rem;color:var(--main)}
+.point{background:var(--soft);border-left:6px solid var(--main);padding:10px 14px;border-radius:6px;margin:10px 0}
+.stage{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+.board{padding:10px 14px;background:#fffdf5;border:2px solid #e3d9a8;border-radius:10px}
+.q{font-size:1.1rem;font-weight:bold;margin:0 0 6px}
+.grid{position:relative;margin-top:96px;display:grid;gap:0;font-size:2.2rem;font-weight:bold;font-family:"Hiragino Sans","Yu Gothic",monospace}
+.cell{width:58px;height:56px;display:flex;align-items:center;justify-content:center;position:relative}
+.cell.hl{background:var(--hl)}
+.cell.wr{outline:3px solid #f90;outline-offset:-3px}
+.pitem input.p{border:1px dashed #9ab;background:#f4f8fb;color:#555}
+.cell.small{height:30px;font-size:1.3rem;color:var(--blue)}
+.cell.line{height:6px;border-top:4px solid #222}
+.cell.line.nol{border-top:none}
+.cell.top{height:70px;align-items:flex-end;padding-bottom:6px}
+.cell .new{position:absolute;top:0;left:0;right:0;text-align:center;font-size:1.3rem;color:var(--red)}
+.cell .ten{position:absolute;top:2px;left:4px;font-size:1.2rem;color:var(--red)}
+.cell .struck{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:3px;color:#777}
+.cell .ans{color:var(--red)}
+.explain{flex:1 1 280px;min-width:260px}
+.msg{min-height:120px;background:#fff;border:2px solid var(--main);border-radius:10px;padding:12px 14px;font-size:1.05rem}
+.msg b{color:var(--red)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.btns button{padding:10px 16px;font-size:1rem;border-radius:8px;border:none;cursor:pointer;background:var(--main);color:#fff;font-weight:bold}
+.btns button.sub{background:#fff;color:var(--main);border:2px solid var(--main)}
+.btns button:disabled{opacity:.35;cursor:default}
+.prog{font-size:.85rem;color:#666;margin-top:6px}
+.coin{display:inline-block;border-radius:50%;padding:0 8px;background:#e8c46a;border:2px solid #b8923a;font-size:.85rem;font-weight:bold}
+ul{margin:6px 0;padding-left:1.4em}
+
+.pr{display:flex;flex-wrap:wrap;gap:18px}
+.pitem{border:2px solid #e3d9a8;background:#fffdf5;border-radius:10px;padding:8px 12px;min-width:220px}
+.pitem .no{font-size:.9rem;font-weight:bold}
+.pitem input{width:54px;height:52px;font-size:2rem;font-weight:bold;text-align:center;border:2px solid #999;border-radius:6px;margin:2px 2px;font-family:inherit}
+.pitem input.m{width:38px;height:28px;font-size:1.05rem;color:#1d5fd1;border:1px dashed #9ab;background:#f4f8fb}
+.pitem .row{display:flex;align-items:center;justify-content:flex-end;gap:0}
+.pitem .row span.op{width:40px;text-align:center;font-size:2rem;font-weight:bold}
+.pitem .nm{font-size:2rem;font-weight:bold;width:58px;text-align:center}
+.pitem .hr{border-top:4px solid #222;margin:2px 0}
+.pitem.ok{border-color:#2a9d4a;background:#eefaf0}
+.pitem.ng{border-color:#d33;background:#fff0f0}
+.res{font-weight:bold;margin-top:4px}
+.res button{margin-left:6px;padding:4px 10px;border-radius:6px;border:2px solid var(--main);background:#fff;color:var(--main);cursor:pointer;font-weight:bold}
+.pop{position:absolute;bottom:100%;margin-bottom:8px;transform:translateX(-50%);background:#ffec99;border:2px solid #e0a800;border-radius:12px;padding:4px 14px;font-size:1.35rem;font-weight:bold;white-space:nowrap;text-align:center;line-height:1.35;z-index:5;animation:popin .35s ease-out;box-shadow:0 2px 6px rgba(0,0,0,.2)}
+.pop:after{content:"";position:absolute;left:50%;top:100%;margin-left:-9px;border:9px solid transparent;border-top-color:#e0a800}
+.pop small{font-size:.95rem;font-weight:normal;color:#a33;display:block}
+@keyframes popin{0%{transform:translateX(-50%) scale(.3);opacity:0}70%{transform:translateX(-50%) scale(1.12)}100%{transform:translateX(-50%) scale(1);opacity:1}}
+.btns button.on{background:#d33}
+.note{font-size:.8rem;color:#666;margin-top:6px}
+footer{text-align:center;font-size:.8rem;color:#777;padding:20px}
+</style>
+</head>
+<body>
+<header>
+<h1>ひっ算：かけ算（2けた・3けた）</h1>
+<p>江原予備校　小学校算数プログラム</p>
+</header>
+<main>
+
+<div class="card">
+<h2>はじめに：かけ算のひっ算の3つのルール</h2>
+<ul>
+<li>位（くらい）をそろえて書き、<b>右（一の位）から</b>1けたずつかける</li>
+<li>答えが10以上になったら、十の位の数を<b>繰り上げて</b>、次のかけ算の答えに<b>たす</b>（かけてから、たします）</li>
+<li>下の数が2けたのときは、<b>一の位の数</b>と<b>十の位の数</b>を別々にかけて、最後に<b>たし算</b>をする</li>
+</ul>
+<div class="point"><b>十の位でかけるときは、0を書いてから</b>：下の十の位の3は、実は30です。だから、答えの一の位にまず「0」を書いて、そのあとで、かけ算をはじめます。</div>
+<p style="margin:0">下のボタンで、かけ算の種類を選んでください。「つぎへ」を押すと、1ステップずつ進みます。</p>
+</div>
+
+<div class="tabs" id="tabs"></div>
+<div id="lesson"></div>
+
+</main>
+<footer>© 江原予備校　／　音声：VOICEVOX:四国めたん</footer>
+
+<script>
+const NAMES=['一の位','十の位','百の位','千の位','万の位'];
+const LESSONS=[
+ {id:'m1',title:'かけ算① 2けた×1けた',ex:[47,6],
+  intro:'一の位からじゅんにかけます。10以上になったら、十の位を「繰り上げ」て、次のかけ算の答えにたします。',
+  tip:'繰り上げた数は、かけ算をしてから「たす」のがポイントです。（たしてからかけてはいけません）'},
+ {id:'m2',title:'かけ算② 3けた×1けた',ex:[387,4],
+  intro:'一の位、十の位、百の位の順にかけます。繰り上がりが続くときは、そのつど、次の答えにたします。',
+  tip:'いちばん左（百の位）のかけ算で10以上になったら、答えをそのまま書きます。'},
+ {id:'m3',title:'かけ算③ 2けた×2けた',ex:[47,35],
+  intro:'下の「一の位」と「十の位」を、別々にかけます。そのあと、2つの答えをたし算します。',
+  tip:'2段目は、答えの一の位に「0」を書いてからはじめます。十の位の数は、10倍の数だからです。'},
+ {id:'m4',title:'かけ算④ 3けた×2けた',ex:[345,27],
+  intro:'3けたの数に、下の一の位をかけて1段目、下の十の位をかけて2段目。最後に、たし算でまとめます。',
+  tip:'2段目の最初の「0」と、たし算の繰り上がりを、わすれないようにしましょう。'}
+];
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const dg=(n,len)=>String(n).padStart(len,' ').split('').map(c=>c===' '?null:+c);
+const noz=x=>!String(x).includes('0');
+function gen(id){
+  for(;;){
+    let a,b;
+    if(id==='m1'){a=rnd(12,99);b=rnd(2,9);if(!noz(a)||(a%10)*b<10)continue;}
+    else if(id==='m2'){a=rnd(112,999);b=rnd(2,9);if(!noz(a)||(a%10)*b<10)continue;}
+    else if(id==='m3'){a=rnd(12,99);b=rnd(22,99);if(!noz(a)||!noz(b)||(a%10)*(b%10)<10)continue;}
+    else{a=rnd(112,999);b=rnd(22,99);if(!noz(a)||!noz(b)||(a%10)*(b%10)<10)continue;}
+    return [a,b];
+  }
+}
+function buildSteps(l,a,b){ return buildMul(a,b); }
+function buildMul(a,b){
+  const n=String(a*b).length, A=dg(a,n), B=dg(b,n), steps=[];
+  const two=b>=10, la=String(a).length;
+  const st={mc:Array(n).fill(0),ac:Array(n).fill(0),P:[Array(n).fill(null),Array(n).fill(null)],ans:Array(n).fill(null)};
+  const snap=(o,text,pop)=>steps.push(Object.assign({hlA:-1,hlB:-1,hlAdd:-1,wr:null,text,pop},o,{mc:[...st.mc],ac:[...st.ac],P:st.P.map(r=>[...r]),ans:[...st.ans]}));
+  const rowName=r=>two?['P0','P1'][r]:'ans';
+  const arr=r=>two?st.P[r]:st.ans;
+  snap({},`<b>${a}×${b}</b> を、位をそろえて書きます。右（一の位）から計算します。`,'スタート！');
+  const mdigs=two?[Math.floor(b/10)%10===b/10?0:b%10, Math.floor(b/10)]:[b];
+  mdigs[0]=b%10;
+  const partial=(r,m)=>{
+    const shift=r;
+    st.mc.fill(0);
+    const bcol=n-1-r;
+    if(two){
+      if(r===0) snap({hlB:bcol},`まず、下の一の位の<b>${m}</b>をかけます（${a}×${m}）。右から1けたずつかけていきます。`,`1段目 ×${m}`);
+      else{ st.P[1][n-1]=0; snap({hlB:bcol,wr:{row:'P1',col:n-1}},`次は、下の十の位の<b>${m}</b>です。この${m}は実は<b>${m*10}</b>なので、まず答えの一の位に<b>0</b>を書きます。そのあと、${a}×${m}を計算します。`,`×${m*10}なので 0を書く`); }
+    }
+    let c=0;
+    for(let d=0;d<la;d++){
+      const acol=n-1-d, x=A[acol], p=x*m+c, last=(d===la-1);
+      const wcol=n-1-d-shift, nm=NAMES[d];
+      let t=`<b>${nm}</b>の${x}：`+(c?`${x}×${m}＝${x*m}。繰り上げた${c}をたして<b>${p}</b>。`:`${x}×${m}＝<b>${p}</b>。`);
+      const wn=NAMES[d+shift];
+      let pop=`${x}×${m}`+(c?`＋${c}`:'')+`＝${p}`;
+      const R=arr(r);
+      if(last&&p>=10){
+        R[wcol]=p%10;R[wcol-1]=Math.floor(p/10);
+        t+=`いちばん左なので、${p}をそのまま書きます（${p%10}を${wn}、${Math.floor(p/10)}を${NAMES[d+shift+1]}に）。`;
+      }else{
+        R[wcol]=p%10;
+        if(p>=10){
+          const nc=Math.floor(p/10);
+          t+=`${p%10}を${two?(r===0?'1段目':'2段目'):'答え'}の${wn}に書いて、<b>${nc}</b>を繰り上げます（次の計算でたします）。`;
+          pop+=`<small>${nc}を繰り上げ</small>`;
+          st.mc[acol-1]=nc;
+        }else t+=`${two?(r===0?'1段目':'2段目'):'答え'}の${wn}に<b>${p}</b>を書きます。`;
+      }
+      c=Math.floor(p/10);
+      snap({hlA:acol,hlB:bcol,wr:{row:rowName(r),col:wcol}},t,pop);
+    }
+    st.mc.fill(0);
+  };
+  partial(0,b%10);
+  if(two){
+    partial(1,Math.floor(b/10));
+    // たし算
+    snap({},`1段目の${a*(b%10)}と、2段目の${a*Math.floor(b/10)*10}を、たし算します。右（一の位）からたします。`,'たし算');
+    let cin=0;
+    for(let col=n-1;col>=0;col--){
+      const x=st.P[0][col],y=st.P[1][col];
+      if(x===null&&y===null&&!cin)break;
+      const d=n-1-col,nm=NAMES[d],nx=NAMES[d+1];
+      const xx=x||0,yy=y||0,s=xx+yy+cin;
+      let expr=`${xx}＋${yy}`+(cin?'＋繰り上げた1':'');
+      let t=`<b>${nm}</b>：${expr}＝<b>${s}</b>。`;
+      let pop=`${xx}＋${yy}`+(cin?'＋1':'')+`＝${s}`;
+      st.ans[col]=s%10;
+      if(s<10){t+=`答えの${nm}に<b>${s}</b>を書きます。`;cin=0;}
+      else{t+=`10以上になったので、答えの${nm}に<b>${s-10}</b>を書いて、<b>1</b>を${nx}に繰り上げます。`;pop+='<small>1くり上げ</small>';if(col>0)st.ac[col-1]=1;cin=1;}
+      snap({hlAdd:col,wr:{row:'ans',col}},t,pop);
+    }
+  }
+  steps.push(Object.assign({hlA:-1,hlB:-1,hlAdd:-1,wr:null,done:true,text:`答えは <b>${a*b}</b> です。かけ算のひっ算では、「かけてから、繰り上げた数をたす」がポイントでした。`},{mc:[...st.mc],ac:[...st.ac],P:st.P.map(r=>[...r]),ans:[...st.ans]}));
+  return {n,A,B,steps,two};
+}
+function render(data,k){
+  const {n,A,B,steps,two}=data, s=steps[k], cols=n+1;
+  let h=`<div class="grid" style="grid-template-columns:repeat(${cols},58px)">`;
+  const cls=(extra,hl,wr)=>`cell ${extra||''} ${hl?'hl':''} ${wr?'wr':''}`;
+  const isWr=(row,c)=>s.wr&&s.wr.row===row&&s.wr.col===c;
+  // かけ算の繰り上がり
+  h+=`<div class="cell small"></div>`;
+  for(let c=0;c<n;c++) h+=`<div class="${cls('small',s.hlA===c)}">${s.mc[c]||''}</div>`;
+  h+=`<div class="cell"></div>`;
+  for(let c=0;c<n;c++) h+=`<div class="${cls('',s.hlA===c)}">${A[c]===null?'':A[c]}</div>`;
+  h+=`<div class="cell">×</div>`;
+  for(let c=0;c<n;c++) h+=`<div class="${cls('',s.hlB===c)}">${B[c]===null?'':B[c]}</div>`;
+  for(let c=0;c<cols;c++) h+=`<div class="cell line"></div>`;
+  const rowOf=(arr,name,op)=>{
+    h+=`<div class="cell">${op||''}</div>`;
+    for(let c=0;c<n;c++) h+=`<div class="${cls('',s.hlAdd===c,isWr(name,c))}"><span class="ans">${arr[c]===null?'':arr[c]}</span></div>`;
+  };
+  if(two){
+    h+=`<div class="cell small"></div>`;
+    for(let c=0;c<n;c++) h+=`<div class="${cls('small',s.hlAdd===c)}">${s.ac[c]||''}</div>`;
+    rowOf(s.P[0],'P0','');
+    rowOf(s.P[1],'P1','＋');
+    for(let c=0;c<cols;c++) h+=`<div class="cell line"></div>`;
+  }
+  rowOf(s.ans,'ans','');
+  const pt=s.pop||(s.done?'できた！':'スタート！');
+  const hc=s.hlA>=0?s.hlA:s.hlAdd;
+  const left=hc>=0?(hc+1)*58+29:(cols*58)/2;
+  h+=`<div class="pop" style="left:${left}px">${pt}</div></div>`;
+  return h;
+}
+function toSay(t){
+  return t.replace(/<br>/g,'。').replace(/<[^>]+>/g,'').replace(/（[^）]*）/g,'').replace(/＋/g,'たす').replace(/×/g,'かける').replace(/＝/g,'は');
+}
+// 文の区切り方：音声ファイルを作るスクリプト(gen-audio.js)と同じ関数を使う
+function sentences(t){ return toSay(t).split(/(?<=。)/).map(x=>x.trim()).filter(Boolean); }
+/*=== AUDIO-DATA-END ===*/
+let voiceOn=true, auto=false, timer=null, token=0, rate=1, curAudio=null;
+const RATES=[['ふつう',1],['はやい',1.25],['ゆっくり',0.8]];
+const noAudio={};
+function stepKey(){ return (cur&&nums&&nums[0]===cur.ex[0]&&nums[1]===cur.ex[1])?`${cur.id}_${k}`:null; }
+function stopSpeech(){
+  token++;
+  try{speechSynthesis.cancel();}catch(e){}
+  clearTimeout(timer);
+  try{if(curAudio)curAudio.pause();}catch(e){}
+  curAudio=null;
+}
+const VKEY='kogen-hissan-voice';
+function jaVoices(){
+  if(!('speechSynthesis' in window))return [];
+  return (speechSynthesis.getVoices()||[]).filter(v=>/^ja/i.test(v.lang)||/日本語|Japanese/i.test(v.name));
+}
+function scoreVoice(v){
+  const n=v.name;let sc=0;
+  if(/Natural|Online|Neural|Premium|Enhanced|Siri/i.test(n))sc+=50;
+  if(/Nanami|Google.*日本語|Google Japanese/i.test(n))sc+=40;
+  if(/Haruka|Ayumi|Kyoko|O-Ren|Sayaka|Mizuki|Hikari|Female|女性/i.test(n))sc+=20;
+  if(/Ichiro|Keita|Otoya|Male|男性/i.test(n))sc-=40;
+  return sc;
+}
+function pickVoice(){
+  const ja=jaVoices();if(!ja.length)return null;
+  let sv='';try{sv=localStorage.getItem(VKEY)||'';}catch(e){}
+  const f=sv&&ja.find(v=>v.name===sv); if(f)return f;
+  return ja.slice().sort((x,y)=>scoreVoice(y)-scoreVoice(x))[0];
+}
+function fillVoiceSel(){
+  const sel=document.getElementById('voiceSel'); if(!sel)return;
+  const ja=jaVoices();
+  if(!ja.length){sel.innerHTML='<option>（日本語の声が見つかりません）</option>';return;}
+  const cur=pickVoice();
+  sel.innerHTML=ja.map(v=>`<option value="${v.name}"${cur&&v.name===cur.name?' selected':''}>${v.name}</option>`).join('');
+  sel.onchange=()=>{try{localStorage.setItem(VKEY,sel.value);}catch(e){} stopSpeech();const my=token;speakTTSp('十の位から、10円借りてきます。',my);};
+}
+try{speechSynthesis.onvoiceschanged=fillVoiceSel;}catch(e){}
+// 端末の読み上げ（1文）。終わると解決する。止めたときのエラー(interrupted/canceled)は無視する
+function speakTTSp(text,my){
+  return new Promise(res=>{
+    const est=Math.max(1500,text.length*180)/rate;
+    if(!('speechSynthesis' in window)||typeof SpeechSynthesisUtterance==='undefined'){setTimeout(res,est);return;}
+    try{
+      const u=new SpeechSynthesisUtterance(text);
+      u.lang='ja-JP'; u.rate=0.9*rate;
+      const v=pickVoice(); if(v)u.voice=v;
+      let done=false; const fin=()=>{if(!done){done=true;clearTimeout(tm);res();}};
+      const tm=setTimeout(fin,est+4000);
+      u.onend=fin; u.onerror=fin;
+      speechSynthesis.speak(u);
+    }catch(e){setTimeout(res,est);}
+  });
+}
+// 音声ファイル1つを再生。再生できたら true、ファイルがなければ false
+function playFile(path){
+  return new Promise(res=>{
+    const a=new Audio(path); curAudio=a; a.playbackRate=rate;
+    a.onended=()=>res(true); a.onerror=()=>res(false);
+    a.play().catch(()=>res(false));
+  });
+}
+async function playSentence(base,i,text,my){
+  if(!noAudio[base]){
+    for(const ext of ['mp3','wav']){
+      if(my!==token)return;
+      if(await playFile(`audio/${base}_${i}.${ext}`)) return;
+    }
+    noAudio[base]=true;   // このステップは音声ファイルなし → 以後は読み上げで代用
+  }
+  if(my!==token)return;
+  await speakTTSp(text,my);
+}
+// 1ステップ分（複数の文）を、1文ずつ順に再生する
+async function speak(text,cb,base){
+  stopSpeech(); const my=token;
+  if(!voiceOn){ timer=setTimeout(()=>{if(my===token&&cb)cb();},Math.max(1800,text.length*90)/rate); return; }
+  const sents=sentences(text);
+  for(let i=0;i<sents.length;i++){
+    if(my!==token)return;
+    if(base) await playSentence(base,i,sents[i],my); else await speakTTSp(sents[i],my);
+    if(my!==token)return;
+    await new Promise(r=>setTimeout(r,300));
+  }
+  if(my===token&&cb)cb();
+}
+function setAuto(on){
+  auto=on;
+  const b=document.getElementById('au'); if(b){b.textContent=on?'■ とめる':'▶ 自動で説明';b.classList.toggle('on',on);}
+  if(!on) stopSpeech();
+}
+function loop(){
+  if(!auto) return;
+  speak(data.steps[k].text,()=>{
+    if(!auto) return;
+    if(k<data.steps.length-1){ timer=setTimeout(()=>{if(!auto)return;k++;draw(false);loop();},800); }
+    else setAuto(false);
+  },stepKey());
+}
+function startPractice(id){
+  const l=LESSONS.find(x=>x.id===id);
+  const box=document.getElementById('practice');
+  const probs=[];const seen=new Set();
+  while(probs.length<5){const p=gen(id);if(seen.has(p+''))continue;seen.add(p+'');probs.push(p);}
+  let h='<div class="pr">';
+  probs.forEach((p,i)=>{
+    const [a,b]=p, r=a*b, n=String(r).length, two=b>=10;
+    const A=dg(a,n),B=dg(b,n);
+    const inRow=(cls,chk)=>{let g='<div class="row"><span class="op"></span>';for(let c=0;c<n;c++)g+=`<input class="${cls}" ${chk?`data-c="${c}"`:'tabindex="-1"'} maxlength="1" inputmode="numeric">`;return g+'</div>';};
+    let g=inRow('m',false);
+    g+='<div class="row"><span class="op"></span>';
+    for(let c=0;c<n;c++) g+=`<span class="nm">${A[c]===null?'':A[c]}</span>`;
+    g+='</div><div class="row"><span class="op">×</span>';
+    for(let c=0;c<n;c++) g+=`<span class="nm">${B[c]===null?'':B[c]}</span>`;
+    g+='</div><div class="hr"></div>';
+    if(two){g+=inRow('p',false)+inRow('p',false)+'<div class="hr"></div>';}
+    g+=inRow('a',true);
+    h+=`<div class="pitem" id="p${i}" data-a="${a}" data-b="${b}" data-r="${r}"><div class="no">(${i+1}) ${a} × ${b}</div>${g}<div class="res"></div></div>`;
+  });
+  h+='</div><div class="btns"><button id="chk">こたえあわせ</button><button class="sub" id="again">べつの問題にする</button></div><div class="prog" id="score"></div>';
+  box.innerHTML=h;
+  box.querySelectorAll('.pitem').forEach(it=>{
+    const ins=[...it.querySelectorAll('input.a')];
+    ins.forEach((inp,c)=>{
+      inp.addEventListener('input',()=>{inp.value=inp.value.replace(/[^0-9]/g,'');if(inp.value&&c>0)ins[c-1].focus();});
+      inp.addEventListener('keydown',e=>{if(e.key==='Backspace'&&!inp.value&&c<ins.length-1)ins[c+1].focus();});
+    });
+  });
+  document.getElementById('chk').onclick=()=>{
+    let ok=0;
+    box.querySelectorAll('.pitem').forEach(it=>{
+      const v=[...it.querySelectorAll('input.a')].map(x=>x.value).join('').replace(/^0+(?=\d)/,'');
+      const r=it.dataset.r, a=+it.dataset.a, b=+it.dataset.b;
+      const res=it.querySelector('.res');
+      it.classList.remove('ok','ng');
+      if(v===r){ok++;it.classList.add('ok');res.innerHTML='<span style="color:#2a9d4a">○ 正解！</span>';}
+      else{it.classList.add('ng');res.innerHTML=`<span style="color:#d33">× 答えは ${r}</span><button>ステップで見る</button>`;
+        res.querySelector('button').onclick=()=>{show(id,[a,b]);window.scrollTo({top:0,behavior:'smooth'});};}
+    });
+    document.getElementById('score').textContent=`5問中 ${ok}問 正解`;
+  };
+  document.getElementById('again').onclick=()=>startPractice(id);
+}
+let cur=null, data=null, k=0, nums=null;
+function show(id,custom){
+  cur=LESSONS.find(l=>l.id===id);
+  nums=custom||cur.ex;
+  data=buildSteps(cur,nums[0],nums[1]);
+  k=0; setAuto(false); stopSpeech();
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.id===id));
+  document.getElementById('lesson').innerHTML=`
+  <div class="card">
+    <h2>${cur.title}</h2>
+    <p style="margin:0">${cur.intro}</p>
+    <div class="point">${cur.tip}</div>
+    <div class="stage">
+      <div class="board"><p class="q">${nums[0]} × ${nums[1]}</p><div id="board"></div></div>
+      <div class="explain">
+        <div class="msg" id="msg"></div>
+        <div class="btns">
+          <button class="sub" id="bk">◀ もどる</button>
+          <button id="nx">つぎへ ▶</button>
+          <button class="sub" id="rs">はじめから</button>
+          <button id="au">▶ 自動で説明</button>
+          <button class="sub" id="vo">🔊 音声 ON</button>
+          <button class="sub" id="rp">🔁 もう一度聞く</button>
+          <button class="sub" id="sp">⏩ 速さ：ふつう</button>
+          <button class="sub" id="nw">べつの問題</button>
+        </div>
+        <div class="prog" id="prog"></div>
+        <div class="note"><label>声をえらぶ：<select id="voiceSel"></select></label> <button class="sub" id="vt" style="padding:4px 10px;font-size:.9rem">聞いてみる</button></div>
+        <div class="note">音声ファイル（audioフォルダ）がある例題は「VOICEVOX:四国めたん」の声です。ファイルがない文や「べつの問題」では、端末の読み上げ機能の声になります。</div>
+      </div>
+    </div>
+  </div>`;
+  document.getElementById('bk').onclick=()=>{setAuto(false);if(k>0){k--;draw(true);}};
+  document.getElementById('nx').onclick=()=>{setAuto(false);if(k<data.steps.length-1){k++;draw(true);}};
+  document.getElementById('rs').onclick=()=>{setAuto(false);k=0;draw(true);};
+  document.getElementById('au').onclick=()=>{if(auto){setAuto(false);}else{if(k>=data.steps.length-1)k=0;draw(false);setAuto(true);loop();}};
+  fillVoiceSel(); document.getElementById('vt').onclick=()=>{stopSpeech();speakTTSp('一の位の7に6をかけると、42です。4を繰り上げます。',token);};
+  const vo=document.getElementById('vo');vo.textContent=voiceOn?'🔊 音声 ON':'🔇 音声 OFF';
+  vo.onclick=()=>{voiceOn=!voiceOn;vo.textContent=voiceOn?'🔊 音声 ON':'🔇 音声 OFF';if(!voiceOn)stopSpeech();};
+  const sp=document.getElementById('sp');let ri=RATES.findIndex(r=>r[1]===rate);sp.textContent='⏩ 速さ：'+RATES[ri][0];
+  sp.onclick=()=>{ri=(ri+1)%RATES.length;rate=RATES[ri][1];sp.textContent='⏩ 速さ：'+RATES[ri][0];if(curAudio)curAudio.playbackRate=rate;};
+  document.getElementById('rp').onclick=()=>{speak(data.steps[k].text,null,stepKey());};
+  document.getElementById('nw').onclick=()=>show(id,gen(id));
+  const pc=document.createElement('div');pc.className='card';
+  pc.innerHTML='<h2>れんしゅう（5問）</h2><p style="margin:0 0 8px">答えを右の位（一の位）から入力しましょう。上の点線の欄は、繰り上げた数や、1段目・2段目の答えを書くメモ用です（採点されません）。</p><div id="practice"></div>';
+  document.getElementById('lesson').appendChild(pc);
+  startPractice(id);
+  draw(false);
+}
+function draw(sp){
+  document.getElementById('board').innerHTML=render(data,k);
+  document.getElementById('msg').innerHTML=data.steps[k].text;
+  document.getElementById('bk').disabled=k===0;
+  document.getElementById('nx').disabled=k===data.steps.length-1;
+  document.getElementById('prog').textContent=`ステップ ${k+1} / ${data.steps.length}`;
+  if(sp&&!auto) speak(data.steps[k].text,null,stepKey());
+}
+(function init(){
+  const t=document.getElementById('tabs');
+  let h='<div class="grp">▼ かけ算のひっ算</div>';
+  LESSONS.forEach((l,i)=>{
+    h+=`<button data-id="${l.id}">${l.title.split('（')[0]}</button>`;
+  });
+  t.innerHTML=h;
+  t.querySelectorAll('button').forEach(b=>b.onclick=()=>show(b.dataset.id));
+  show('m1');
+})();
+</script>
+</body>
+</html>

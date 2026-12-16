@@ -1,0 +1,59 @@
+name: 四国めたんの音声を作る
+
+# GitHubの「Actions」タブ →「四国めたんの音声を作る」→ Run workflow を押すと、
+# VOICEVOXエンジンを起動して、かけ算・わり算（と、たし算・ひき算）の音声を作り、audio フォルダに保存します。
+# 文が変わっていない音声は作り直しません。（所要時間：10〜30分ほど）
+# 公開するときは「VOICEVOX:四国めたん」のクレジット表記が必要です（各ページの下に入れてあります）。
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: '作るフォルダ（kakezan / warizan / hissan。空欄ならぜんぶ）'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    services:
+      voicevox:
+        image: voicevox/voicevox_engine:cpu-latest
+        ports:
+          - 50021:50021
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: ffmpeg を入れる
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: VOICEVOX の起動を待つ
+        run: |
+          for i in $(seq 1 60); do
+            if curl -sf http://localhost:50021/version; then echo; exit 0; fi
+            sleep 5
+          done
+          echo "VOICEVOX が起動しませんでした"; exit 1
+      - name: 音声を作る
+        env:
+          TARGET: ${{ github.event.inputs.target }}
+        run: |
+          set -e
+          if [ -z "$TARGET" ]; then DIRS="kakezan warizan"; else DIRS="$TARGET"; fi
+          for d in $DIRS; do
+            if [ "$d" = "hissan" ]; then (node tools/gen-audio.js);
+            else (cd "$d" && node tools/gen-audio.js); fi
+          done
+      - name: 音声を保存する
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A kakezan/audio warizan/audio audio
+          if git diff --cached --quiet; then echo "変更なし"; else
+            git commit -m "四国めたんの音声を作成（自動）"
+            git push
+          fi
